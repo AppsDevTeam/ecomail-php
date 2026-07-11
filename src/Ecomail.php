@@ -1,29 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * PHP knihovna pro přístup k API
  *
  * @author Filip Šedivý <mail@filipsedivy.cz>
- * @version 1.1
+ * @version 2.0
  */
 class Ecomail
 {
-    const JSONObject = 'jsono';
-    const JSONArray = 'jsona';
-    const PlainText = 'plaintext';
+    public const JSONObject = 'jsono';
+    public const JSONArray = 'jsona';
+    public const PlainText = 'plaintext';
 
 
     /** @var string $key Klíč API */
-    private $key;
+    private string $key;
 
     /** @var string $server Server API */
-    private $server;
+    private string $server;
 
     /** @var string $response Návratový typ */
-    private $response;
+    private string $response;
 
     /** @var array $query Query parametry pro všechna API volání */
-    private $query;
+    private array $query;
 
 
     /**
@@ -34,11 +36,11 @@ class Ecomail
      * @param string $server Server API
      * @param array $query Query parametry pro všechna API volání
      */
-    public function __construct(
-        $key,
-        $response = self::JSONArray,
-        $server = 'https://api2.ecomailapp.cz',
-        array $query = array()
+    final public function __construct(
+        string $key,
+        string $response = self::JSONArray,
+        string $server = 'https://api2.ecomailapp.cz',
+        array $query = []
     ) {
         $this->key = $key;
         $this->server = $server;
@@ -53,10 +55,9 @@ class Ecomail
      * Vytvoří novou instanci služby pro volání API se zadaným query parametrem.
      *
      * @param string $key Název query parametru
-     * @param string|int|null $value Hodnota quoery parametru, pro smazání parametru zadejte `null`
-     * @return $this
+     * @param string|int|null $value Hodnota query parametru, pro smazání parametru zadejte `null`
      */
-    public function withQuery($key, $value)
+    public function withQuery(string $key, string|int|null $value): static
     {
         $params = $this->query;
 
@@ -73,9 +74,8 @@ class Ecomail
      * Vytvoří novou instanci služby pro čtení příslušné stránky z API
      *
      * @param int $page Číslo stránky
-     * @return $this
      */
-    public function page($page)
+    public function page(int $page): static
     {
         return $this->withQuery('page', $page);
     }
@@ -85,9 +85,8 @@ class Ecomail
 
     /**
      * Práce se seznamy kontaktů a s přihlášenými odběrateli
-     * @return array|stdClass|string
      */
-    public function getListsCollection()
+    public function getListsCollection(): array|stdClass|string
     {
         return $this->get('lists');
     }
@@ -95,20 +94,19 @@ class Ecomail
 
     /**
      * Vložení nového seznamu kontaktů
+     *
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function addListCollection(array $data)
+    public function addListCollection(array $data): array|stdClass|string
     {
         return $this->post('lists', $data);
     }
 
 
     /**
-     * @param string $list_id ID listu
-     * @return array|stdClass|string
+     * @param string|int $list_id ID listu
      */
-    public function showList($list_id)
+    public function showList(string|int $list_id): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id);
         return $this->get($url);
@@ -116,11 +114,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function updateList($list_id, array $data)
+    public function updateList(string|int $list_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id);
         return $this->put($url, $data);
@@ -128,10 +125,9 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
-     * @return array|stdClass|string
+     * @param string|int $list_id ID listu
      */
-    public function getSubscribers($list_id)
+    public function getSubscribers(string|int $list_id): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/subscribers');
         return $this->get($url);
@@ -139,11 +135,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param string $email Email
-     * @return array|stdClass|string
      */
-    public function getSubscriber($list_id, $email)
+    public function getSubscriber(string|int $list_id, string $email): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/subscriber/', $email);
         return $this->get($url);
@@ -152,9 +147,8 @@ class Ecomail
 
     /**
      * @param string $email Email
-     * @return array|stdClass|string
      */
-    public function getSubscriberList($email)
+    public function getSubscriberList(string $email): array|stdClass|string
     {
         $url = $this->joinString('subscribers/', $email);
         return $this->get($url);
@@ -162,11 +156,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function addSubscriber($list_id, array $data)
+    public function addSubscriber(string|int $list_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/subscribe');
         return $this->post($url, $data);
@@ -174,11 +167,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param array $data
-     * @return array|stdClass|string
      */
-    public function removeSubscriber($list_id, array $data)
+    public function removeSubscriber(string|int $list_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/unsubscribe');
         return $this->delete($url, $data);
@@ -186,11 +178,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function updateSubscriber($list_id, array $data)
+    public function updateSubscriber(string|int $list_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/update-subscriber');
         return $this->put($url, $data);
@@ -198,11 +189,10 @@ class Ecomail
 
 
     /**
-     * @param string $list_id ID listu
+     * @param string|int $list_id ID listu
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function addSubscriberBulk($list_id, array $data)
+    public function addSubscriberBulk(string|int $list_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('lists/', $list_id, '/subscribe-bulk');
         return $this->post($url, $data);
@@ -215,9 +205,8 @@ class Ecomail
      * Remove subscriber from DB (all lists).
      *
      * @param string $email Email
-     * @return array|stdClass|string
      */
-    public function deleteSubscriber($email)
+    public function deleteSubscriber(string $email): array|stdClass|string
     {
         $url = $this->joinString('subscribers/', $email, '/delete');
         return $this->delete($url);
@@ -228,9 +217,8 @@ class Ecomail
      * Get subscriber information by email (global)
      *
      * @param string $email Email of the subscriber
-     * @return array|stdClass|string API response
      */
-    public function getSubscriberByEmail($email)
+    public function getSubscriberByEmail(string $email): array|stdClass|string
     {
         $url = $this->joinString('subscribers/', $email);
         return $this->get($url);
@@ -240,15 +228,14 @@ class Ecomail
 
     /**
      * @param string|null $filters Filtr
-     * @return array|stdClass|string
      */
-    public function listCampaigns($filters = null)
+    public function listCampaigns(?string $filters = null): array|stdClass|string
     {
         $url = $this->joinString('campaigns');
 
-        $query = array();
+        $query = [];
         if (!is_null($filters)) {
-            $query = array('filters' => $filters);
+            $query = ['filters' => $filters];
         }
 
         return $this->get($url, $query);
@@ -257,9 +244,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function addCampaign(array $data)
+    public function addCampaign(array $data): array|stdClass|string
     {
         $url = $this->joinString('campaigns');
         return $this->post($url, $data);
@@ -269,9 +255,8 @@ class Ecomail
     /**
      * @param int $campaign_id ID kampaně
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function updateCampaign($campaign_id, array $data)
+    public function updateCampaign(int $campaign_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('campaigns/', $campaign_id);
         return $this->put($url, $data);
@@ -283,9 +268,8 @@ class Ecomail
      * Tuto akci již nelze vrátit zpět.
      *
      * @param int $campaign_id ID kampaně
-     * @return array|stdClass|string
      */
-    public function sendCampaign($campaign_id)
+    public function sendCampaign(int $campaign_id): array|stdClass|string
     {
         $url = $this->joinString('campaign/', $campaign_id, '/send');
         return $this->get($url);
@@ -296,9 +280,8 @@ class Ecomail
      * Získejte statistiku odeslané kampaně.
      *
      * @param int $campaign_id ID kampaně
-     * @return array|stdClass|string
      */
-    public function getCampaignStats($campaign_id)
+    public function getCampaignStats(int $campaign_id): array|stdClass|string
     {
         $url = $this->joinString('campaigns/', $campaign_id, '/stats');
         return $this->get($url);
@@ -309,30 +292,17 @@ class Ecomail
      *
      * @param int $campaignId Campaign ID number
      * @param array $queryParams Optional query parameters
-     * @return array|stdClass|string API response
      */
-    public function getCampaignStatsDetail($campaignId, $queryParams = array())
+    public function getCampaignStatsDetail(int $campaignId, array $queryParams = []): array|stdClass|string
     {
-        // Construct the URL for the API endpoint
         $url = $this->joinString('campaigns/', $campaignId, '/stats-detail');
-
-        // Construct the query parameters
-        $query = array();
-        if (!empty($queryParams)) {
-            $query = $queryParams;
-        }
-
-        // Make the API request using the 'get' method
-        return $this->get($url, $query);
+        return $this->get($url, $queryParams);
     }
 
 
     // === Automation ===
 
-    /**
-     * @return array|stdClass|string
-     */
-    public function listAutomations()
+    public function listAutomations(): array|stdClass|string
     {
         $url = $this->joinString('pipelines');
         return $this->get($url);
@@ -340,11 +310,10 @@ class Ecomail
 
 
     /**
-     * @param string $automation_id ID automatizace
+     * @param string|int $automation_id ID automatizace
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function triggerAutomation($automation_id, array $data)
+    public function triggerAutomation(string|int $automation_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('pipelines/', $automation_id, '/trigger');
         return $this->post($url, $data);
@@ -354,15 +323,11 @@ class Ecomail
     /**
      * Get statistics for an automation pipeline by its ID.
      *
-     * @param string $pipelineId ID of the automation pipeline
-     * @return array|stdClass|string API response
+     * @param string|int $pipelineId ID of the automation pipeline
      */
-    public function getPipelineStats($pipelineId)
+    public function getPipelineStats(string|int $pipelineId): array|stdClass|string
     {
-        // Construct the URL for the API endpoint
         $url = $this->joinString('pipelines/', $pipelineId, '/stats');
-        
-        // Make the API request using the 'get' method
         return $this->get($url);
     }
 
@@ -370,23 +335,13 @@ class Ecomail
     /**
      * Get detailed statistics for an automation pipeline by its ID and optional query parameters.
      *
-     * @param string $pipelineId ID of the automation pipeline
+     * @param string|int $pipelineId ID of the automation pipeline
      * @param array $queryParams Optional query parameters
-     * @return array|stdClass|string API response
      */
-    public function getPipelineStatsDetail($pipelineId, $queryParams = array())
+    public function getPipelineStatsDetail(string|int $pipelineId, array $queryParams = []): array|stdClass|string
     {
-        // Construct the URL for the API endpoint
         $url = $this->joinString('pipelines/', $pipelineId, '/stats-detail');
-        
-        // Construct the query parameters
-        $query = array();
-        if (!empty($queryParams)) {
-            $query = $queryParams;
-        }
-
-        // Make the API request using the 'get' method
-        return $this->get($url, $query);
+        return $this->get($url, $queryParams);
     }
 
 
@@ -394,9 +349,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function createTemplate(array $data)
+    public function createTemplate(array $data): array|stdClass|string
     {
         $url = $this->joinString('template');
         return $this->post($url, $data);
@@ -405,10 +359,7 @@ class Ecomail
 
     // === Domains ===
 
-    /**
-     * @return array|stdClass|string
-     */
-    public function listDomains()
+    public function listDomains(): array|stdClass|string
     {
         $url = $this->joinString('domains');
         return $this->get($url);
@@ -417,9 +368,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function createDomain(array $data)
+    public function createDomain(array $data): array|stdClass|string
     {
         $url = $this->joinString('domains');
         return $this->post($url, $data);
@@ -428,9 +378,8 @@ class Ecomail
 
     /**
      * @param int $id ID domény
-     * @return array|stdClass|string
      */
-    public function deleteDomain($id)
+    public function deleteDomain(int $id): array|stdClass|string
     {
         $url = $this->joinString('domains/', $id);
         return $this->delete($url);
@@ -441,9 +390,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function sendTransactionalEmail(array $data)
+    public function sendTransactionalEmail(array $data): array|stdClass|string
     {
         $url = $this->joinString('transactional/send-message');
         return $this->post($url, $data);
@@ -452,9 +400,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function sendTransactionalTemplate(array $data)
+    public function sendTransactionalTemplate(array $data): array|stdClass|string
     {
         $url = $this->joinString('transactional/send-template');
         return $this->post($url, $data);
@@ -463,10 +410,8 @@ class Ecomail
 
     /**
      * Get statistics for transactional emails.
-     *
-     * @return array|stdClass|string API response
      */
-    public function getTransactionalStats()
+    public function getTransactionalStats(): array|stdClass|string
     {
         $url = $this->joinString('transactional/stats');
         return $this->get($url);
@@ -475,10 +420,8 @@ class Ecomail
 
     /**
      * Get statistics for double opt-in (DOI) transactional emails.
-     *
-     * @return array|stdClass|string API response
      */
-    public function getTransactionalStatsDOI()
+    public function getTransactionalStatsDOI(): array|stdClass|string
     {
         $url = $this->joinString('transactional/stats/doi');
         return $this->get($url);
@@ -489,9 +432,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function createNewTransaction(array $data)
+    public function createNewTransaction(array $data): array|stdClass|string
     {
         $url = $this->joinString('tracker/transaction');
         return $this->post($url, $data);
@@ -500,9 +442,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function createBulkTransactions(array $data)
+    public function createBulkTransactions(array $data): array|stdClass|string
     {
         $url = $this->joinString('tracker/transaction-bulk');
         return $this->post($url, $data);
@@ -510,11 +451,10 @@ class Ecomail
 
 
     /**
-     * @param string $transaction_id ID transakce
+     * @param string|int $transaction_id ID transakce
      * @param array $data Data
-     * @return array|stdClass|string
      */
-    public function updateTransaction($transaction_id, array $data)
+    public function updateTransaction(string|int $transaction_id, array $data): array|stdClass|string
     {
         $url = $this->joinString('tracker/transaction/', $transaction_id);
         return $this->put($url, $data);
@@ -522,50 +462,42 @@ class Ecomail
 
 
     /**
-     * @param string $transaction_id ID transakce
-     * @return array
+     * @param string|int $transaction_id ID transakce
      */
-    public function deleteTransaction($transaction_id)
+    public function deleteTransaction(string|int $transaction_id): array|stdClass|string
     {
         $url = $this->joinString('tracker/transaction/', $transaction_id, '/delete');
         return $this->delete($url);
     }
-  
-     /**
-      * Delete multiple transactions
-      *
-      * @param array $data Data
-      * @return array|stdClass|string
-      */
-    public function deleteBulkTransactions(array $data)
+
+    /**
+     * Delete multiple transactions
+     *
+     * @param array $data Data
+     */
+    public function deleteBulkTransactions(array $data): array|stdClass|string
     {
         $url = $this->joinString('tracker/transaction/delete-bulk');
         return $this->delete($url, $data);
     }
 
-     /**
-      * @param array $queryParams Optional query parameters
-      * @return array|stdClass|string
-      */
-	  public function getTransactions(array $queryParams = array())
-	  {
-		    $url = $this->joinString('tracker/transaction');
-		    $query = array();
-		    if (!empty($queryParams)) {
-			    $query = $queryParams;
-		    }
-		    return $this->get($url, $query);
-	  }
+    /**
+     * @param array $queryParams Optional query parameters
+     */
+    public function getTransactions(array $queryParams = []): array|stdClass|string
+    {
+        $url = $this->joinString('tracker/transaction');
+        return $this->get($url, $queryParams);
+    }
 
     // === Feeds ===
 
     /**
      * Refresh a product feed by its ID.
      *
-     * @param string $feedId ID of the product feed
-     * @return array|stdClass|string API response
+     * @param string|int $feedId ID of the product feed
      */
-    public function refreshProductFeed($feedId)
+    public function refreshProductFeed(string|int $feedId): array|stdClass|string
     {
         $url = $this->joinString('feeds/', $feedId, '/refresh');
         return $this->get($url);
@@ -574,10 +506,9 @@ class Ecomail
     /**
      * Refresh a data feed by its ID.
      *
-     * @param string $feedId ID of the data feed
-     * @return array|stdClass|string API response
+     * @param string|int $feedId ID of the data feed
      */
-    public function refreshDataFeed($feedId)
+    public function refreshDataFeed(string|int $feedId): array|stdClass|string
     {
         $url = $this->joinString('data-feeds/', $feedId, '/refresh');
         return $this->get($url);
@@ -588,10 +519,8 @@ class Ecomail
 
     /**
      * @param array $data Data
-     *
-     * @return array|stdClass|string
      */
-    public function addEvent(array $data)
+    public function addEvent(array $data): array|stdClass|string
     {
         $url = $this->joinString('tracker/events');
         return $this->post($url, $data);
@@ -604,12 +533,11 @@ class Ecomail
      * Perform a search using the specified query.
      *
      * @param string $query Search query
-     * @return array|stdClass|string API response
      */
-    public function search($query)
+    public function search(string $query): array|stdClass|string
     {
         $url = $this->joinString('search');
-        $data = array('query' => $query);
+        $data = ['query' => $query];
         return $this->post($url, $data);
     }
 
@@ -621,9 +549,8 @@ class Ecomail
      * Import coupons using the provided data.
      *
      * @param array $data Data for coupon import
-     * @return array|stdClass|string API response
      */
-    public function importCoupons(array $data)
+    public function importCoupons(array $data): array|stdClass|string
     {
         $url = $this->joinString('coupons/import');
         return $this->post($url, $data);
@@ -634,9 +561,8 @@ class Ecomail
      * Delete coupons using the provided data.
      *
      * @param array $data Data for coupon deletion
-     * @return array|stdClass|string API response
      */
-    public function deleteCoupons(array $data)
+    public function deleteCoupons(array $data): array|stdClass|string
     {
         $url = $this->joinString('coupons/delete');
         return $this->delete($url, $data);
@@ -645,16 +571,10 @@ class Ecomail
 
     /**
      * Spojování textu
-     *
-     * @return string
      */
-    private function joinString()
+    private function joinString(string|int ...$args): string
     {
-        $join = "";
-        foreach (func_get_args() as $arg) {
-            $join .= $arg;
-        }
-        return $join;
+        return implode('', $args);
     }
 
 
@@ -665,9 +585,8 @@ class Ecomail
      *
      * @param string $request Požadavek
      * @param array $query Query data dotazu
-     * @return array|stdClass|string
      */
-    private function get($request, array $query = array())
+    private function get(string $request, array $query = []): array|stdClass|string
     {
         return $this->send($request, null, 'get', $query);
     }
@@ -679,9 +598,8 @@ class Ecomail
      * @param string $request Požadavek
      * @param array $data Zaslaná data
      * @param array $query Query data dotazu
-     * @return array|stdClass|string
      */
-    private function post($request, array $data, array $query = array())
+    private function post(string $request, array $data, array $query = []): array|stdClass|string
     {
         return $this->send($request, $data, 'post', $query);
     }
@@ -693,9 +611,8 @@ class Ecomail
      * @param string $request Požadavek
      * @param array $data Zaslaná data
      * @param array $query Query data dotazu
-     * @return array|stdClass|string
      */
-    private function put($request, array $data = array(), array $query = array())
+    private function put(string $request, array $data = [], array $query = []): array|stdClass|string
     {
         return $this->send($request, $data, 'put', $query);
     }
@@ -707,9 +624,8 @@ class Ecomail
      * @param string $request Požadavek
      * @param array $data
      * @param array $query Query data dotazu
-     * @return array|stdClass|string
      */
-    private function delete($request, array $data = array(), array $query = array())
+    private function delete(string $request, array $data = [], array $query = []): array|stdClass|string
     {
         return $this->send($request, $data, 'delete', $query);
     }
@@ -719,58 +635,53 @@ class Ecomail
      *
      * @param string $request Požadavek
      * @param null|array $data Zaslaná data
-     * @param null|string $method Metoda (GET, POST, DELETE, PUT)
+     * @param string $method Metoda (GET, POST, DELETE, PUT)
      * @param array $query Query data dotazu
-     * @return array|stdClass|string
      */
-    private function send($request, $data, $method, array $query)
+    private function send(string $request, ?array $data, string $method, array $query): array|stdClass|string
     {
-        /** @noinspection AdditionOperationOnArraysInspection */
         $query += $this->query;
         $urlRequest = $this->server . '/' . $request . '?' . http_build_query($query);
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $urlRequest);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-
-        if (!is_null($method)) {
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
-        }
-
-        $json_options = 0 | (PHP_VERSION_ID >= 70300 ? JSON_THROW_ON_ERROR : 0);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
 
         if (is_array($data)) {
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data, $json_options));
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data, JSON_THROW_ON_ERROR));
         }
 
         curl_setopt(
             $ch,
             CURLOPT_HTTPHEADER,
-            array(
+            [
                 'key: ' . $this->key,
                 'Content-Type: application/json'
-            )
+            ]
         );
 
         $raw_output = $output = curl_exec($ch);
 
-        // Check HTTP status code
-        if (!curl_errno($ch)) {
-            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $content_type = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-            $error_message_is_json = $content_type === 'application/json';
-            if ($error_message_is_json) {
-                $output = json_decode($raw_output, null, 512, $json_options);
-            }
-            if ($http_code < 200 || $http_code > 299) {
-                return array(
-                    'error' => $http_code,
-                    'message' => $output,
-                );
-            }
+        if ($raw_output === false) {
+            return [
+                'error' => curl_errno($ch),
+                'message' => curl_error($ch),
+            ];
         }
 
-        curl_close($ch);
+        // Check HTTP status code
+        $http_code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $content_type = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+        if ($content_type === 'application/json') {
+            $output = json_decode($raw_output, null, 512, JSON_THROW_ON_ERROR);
+        }
+        if ($http_code < 200 || $http_code > 299) {
+            return [
+                'error' => $http_code,
+                'message' => $output,
+            ];
+        }
 
         switch ($this->response) {
             case self::JSONArray:
